@@ -1,0 +1,738 @@
+basePath: /v1
+definitions:
+  account.AccountListResponse:
+    properties:
+      accounts:
+        items:
+          $ref: '#/definitions/account.AccountResponse'
+        type: array
+    type: object
+  account.AccountResponse:
+    properties:
+      account_number:
+        type: string
+      account_type:
+        $ref: '#/definitions/account.AccountType'
+      balance:
+        type: number
+      created_at:
+        type: string
+      currency:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: string
+      is_active:
+        type: boolean
+      user_id:
+        type: string
+    type: object
+  account.AccountType:
+    enum:
+    - savings
+    - current
+    - domiciliary
+    type: string
+    x-enum-varnames:
+    - Savings
+    - Current
+    - Domiciliary
+  account.CreateAccountRequest:
+    properties:
+      account_type:
+        $ref: '#/definitions/account.AccountType'
+    required:
+    - account_type
+    type: object
+  auth.LoginRequest:
+    properties:
+      login:
+        type: string
+      password:
+        type: string
+    required:
+    - login
+    - password
+    type: object
+  auth.LoginResponse:
+    properties:
+      token:
+        type: string
+      user:
+        $ref: '#/definitions/auth.UserInfo'
+    type: object
+  auth.RegisterRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - email
+    - password
+    - username
+    type: object
+  auth.RegisterResponse:
+    properties:
+      email:
+        type: string
+      id:
+        type: string
+      username:
+        type: string
+    type: object
+  auth.UserInfo:
+    properties:
+      email:
+        type: string
+      id:
+        type: string
+      is_email_verified:
+        type: boolean
+      username:
+        type: string
+    type: object
+  auth.VerifyEmailRequest:
+    properties:
+      token:
+        type: string
+    required:
+    - token
+    type: object
+  auth.VerifyEmailResponse:
+    properties:
+      message:
+        type: string
+    type: object
+  profile.ProfileResponse:
+    properties:
+      address:
+        type: string
+      full_name:
+        type: string
+      has_bvn:
+        type: boolean
+      has_nin:
+        type: boolean
+      id:
+        type: string
+      id_card_url:
+        type: string
+      proof_of_address_url:
+        type: string
+      tier:
+        $ref: '#/definitions/profile.VerificationTier'
+      user_id:
+        type: string
+    type: object
+  profile.UpdateProfileRequest:
+    properties:
+      address:
+        type: string
+      bvn:
+        type: string
+      full_name:
+        type: string
+      nin_number:
+        type: string
+    type: object
+  profile.VerificationTier:
+    enum:
+    - tier0
+    - tier1
+    - tier2
+    - tier3
+    type: string
+    x-enum-comments:
+      Tier0: No profile or empty profile
+      Tier1: Has profile (name, address) but no BVN/NIN
+      Tier2: Has BVN and NIN
+      Tier3: Has proof of address + ID card
+    x-enum-descriptions:
+    - No profile or empty profile
+    - Has profile (name, address) but no BVN/NIN
+    - Has BVN and NIN
+    - Has proof of address + ID card
+    x-enum-varnames:
+    - Tier0
+    - Tier1
+    - Tier2
+    - Tier3
+  transaction.DepositRequest:
+    properties:
+      account_id:
+        type: string
+      amount:
+        type: number
+      idempotency_key:
+        type: string
+      narration:
+        type: string
+    required:
+    - account_id
+    - amount
+    - idempotency_key
+    type: object
+  transaction.TransactionHistoryResponse:
+    properties:
+      total:
+        type: integer
+      transactions:
+        items:
+          $ref: '#/definitions/transaction.TransactionResponse'
+        type: array
+    type: object
+  transaction.TransactionResponse:
+    properties:
+      amount:
+        type: number
+      balance_after:
+        type: number
+      balance_before:
+        type: number
+      created_at:
+        type: string
+      id:
+        type: string
+      narration:
+        type: string
+      recipient_account:
+        type: string
+      recipient_bank:
+        type: string
+      recipient_name:
+        type: string
+      reference:
+        type: string
+      status:
+        $ref: '#/definitions/transaction.TransactionStatus'
+      type:
+        $ref: '#/definitions/transaction.TransactionType'
+    type: object
+  transaction.TransactionStatus:
+    enum:
+    - pending
+    - completed
+    - failed
+    type: string
+    x-enum-varnames:
+    - StatusPending
+    - StatusCompleted
+    - StatusFailed
+  transaction.TransactionType:
+    enum:
+    - deposit
+    - withdraw
+    - transfer
+    type: string
+    x-enum-varnames:
+    - TypeDeposit
+    - TypeWithdraw
+    - TypeTransfer
+  transaction.TransferRequest:
+    properties:
+      account_id:
+        type: string
+      amount:
+        type: number
+      idempotency_key:
+        type: string
+      narration:
+        type: string
+      recipient_account_number:
+        type: string
+      recipient_bank:
+        type: string
+      recipient_name:
+        type: string
+    required:
+    - account_id
+    - amount
+    - idempotency_key
+    - recipient_account_number
+    - recipient_bank
+    - recipient_name
+    type: object
+  transaction.WithdrawRequest:
+    properties:
+      account_id:
+        type: string
+      amount:
+        type: number
+      idempotency_key:
+        type: string
+      narration:
+        type: string
+    required:
+    - account_id
+    - amount
+    - idempotency_key
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@example.com
+    name: API Support
+  description: A simple Go API with authentication
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Go App API
+  version: "1.0"
+paths:
+  /account:
+    get:
+      description: Get all accounts belonging to a user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/account.AccountListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get user accounts
+      tags:
+      - account
+    post:
+      consumes:
+      - application/json
+      description: Create a new bank account (requires completed profile with documents)
+      parameters:
+      - description: Account creation data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/account.CreateAccountRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/account.AccountResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create new account
+      tags:
+      - account
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate user with email or username and return JWT token
+      parameters:
+      - description: Login credentials (email or username)
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/auth.LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Login user
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Create a new user account with email and password
+      parameters:
+      - description: User registration details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/auth.RegisterResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Register a new user
+      tags:
+      - auth
+  /auth/verify-email:
+    get:
+      description: Verify user email with token from URL query parameter
+      parameters:
+      - description: Verification token
+        in: query
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/auth.VerifyEmailResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Verify email via link
+      tags:
+      - auth
+    post:
+      consumes:
+      - application/json
+      description: Verify user email with token link
+      parameters:
+      - description: Verification token
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/auth.VerifyEmailRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/auth.VerifyEmailResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Verify email
+      tags:
+      - auth
+  /health:
+    get:
+      description: Check if the API is running
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "405":
+          description: Method Not Allowed
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Health check
+      tags:
+      - health
+  /profile:
+    get:
+      description: Get the profile of the authenticated user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/profile.ProfileResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get user profile
+      tags:
+      - profile
+    put:
+      consumes:
+      - application/json
+      description: Update profile information and verification documents
+      parameters:
+      - description: Profile update data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/profile.UpdateProfileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/profile.ProfileResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update user profile
+      tags:
+      - profile
+  /profile/upload:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Upload proof of address or ID card image
+      parameters:
+      - description: 'Document type: proof_of_address or id_card'
+        in: formData
+        name: document_type
+        required: true
+        type: string
+      - description: Document file (jpg, jpeg, png, pdf)
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Upload verification document
+      tags:
+      - profile
+  /transaction/deposit:
+    post:
+      consumes:
+      - application/json
+      description: Deposit money into an account
+      parameters:
+      - description: Deposit details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/transaction.DepositRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/transaction.TransactionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Deposit funds
+      tags:
+      - transaction
+  /transaction/history:
+    get:
+      description: Get transaction history for user or specific account
+      parameters:
+      - description: Account ID (optional)
+        in: query
+        name: account_id
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/transaction.TransactionHistoryResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get transaction history
+      tags:
+      - transaction
+  /transaction/transfer:
+    post:
+      consumes:
+      - application/json
+      description: Transfer money to another account
+      parameters:
+      - description: Transfer details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/transaction.TransferRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/transaction.TransactionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Transfer funds
+      tags:
+      - transaction
+  /transaction/withdraw:
+    post:
+      consumes:
+      - application/json
+      description: Withdraw money from an account
+      parameters:
+      - description: Withdrawal details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/transaction.WithdrawRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/transaction.TransactionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Withdraw funds
+      tags:
+      - transaction
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
